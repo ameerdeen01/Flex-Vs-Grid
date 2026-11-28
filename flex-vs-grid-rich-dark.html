@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Flexbox & Grid Playground</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080b14;
+  --surface: #101625;
+  --surface-2: #151e30;
+  --surface-3: #1b2740;
+  --border: rgba(148, 163, 184, .18);
+  --text: #edf2ff;
+  --muted: #9aa8c2;
+  --accent: #8b5cf6;
+  --accent-2: #22d3ee;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(91, 61, 180, .19), transparent 34%),
+    radial-gradient(ellipse at 92% 12%, rgba(8, 145, 178, .12), transparent 30%),
+    var(--bg);
+  color: var(--text);
+}
+header {
+  position: relative;
+  padding: 30px clamp(20px, 4vw, 48px);
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(120deg, rgba(20, 28, 47, .97), rgba(13, 20, 35, .94));
+  box-shadow: 0 10px 35px rgba(0,0,0,.18);
+}
+header:after {
+  content: "";
+  position: absolute;
+  left: clamp(20px, 4vw, 48px);
+  bottom: -1px;
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+header h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.04em; }
+header p { margin: 0; color: var(--muted); font-size: 14px; }
+.app {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  min-height: calc(100vh - 108px);
+}
+.sidebar {
+  padding: 24px 20px;
+  background: rgba(13, 19, 32, .88);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+.sidebar h2 { margin: 0 0 20px; font-size: 17px; letter-spacing: -.02em; }
+.section-title {
+  margin: 25px 0 10px;
+  color: #8292b2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+button {
+  width: 100%;
+  padding: 10px 12px;
+  margin: 0 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(29, 40, 62, .88), rgba(22, 31, 49, .88));
+  color: #dce6fb;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+button:hover {
+  border-color: rgba(139, 92, 246, .7);
+  background: linear-gradient(180deg, #263451, #1b2942);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(0,0,0,.18);
+}
+button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.mode-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.mode-buttons button { margin: 0; text-align: center; padding: 12px 8px; }
+.mode-buttons .active {
+  color: white;
+  border-color: transparent;
+  background: linear-gradient(120deg, #7c3aed, #4f46e5);
+  box-shadow: 0 7px 22px rgba(109, 76, 220, .28);
+}
+.reset {
+  margin-top: 25px;
+  border-color: rgba(248, 113, 113, .32);
+  background: rgba(127, 29, 29, .28);
+  color: #fecaca;
+  text-align: center;
+}
+.reset:hover { background: rgba(185, 28, 28, .42); border-color: #f87171; }
+.content { min-width: 0; padding: clamp(22px, 3vw, 38px); overflow: auto; }
+.title { margin: 0 0 22px; }
+.title h2 { margin: 0 0 6px; font-size: 25px; letter-spacing: -.035em; }
+.title p { margin: 0; color: var(--muted); font-size: 13px; }
+.demo-wrapper {
+  padding: clamp(16px, 2.5vw, 28px);
+  min-height: 500px;
+  overflow: auto;
+  border: 1px solid rgba(139, 92, 246, .32);
+  border-radius: 18px;
+  background:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(145deg, rgba(20, 29, 48, .96), rgba(12, 18, 31, .98));
+  background-size: 24px 24px, 24px 24px, auto;
+  box-shadow: var(--shadow);
+}
+.demo {
+  width: 100%;
+  min-height: 420px;
+  padding: 20px;
+  border: 2px dashed rgba(148, 163, 184, .55);
+  border-radius: 13px;
+  background: rgba(7, 12, 23, .68);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 15px;
+}
+.demo.grid-mode {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 150px);
+  justify-items: stretch;
+  align-items: stretch;
+  justify-content: stretch;
+  align-content: stretch;
+  gap: 15px;
+}
+.item {
+  min-width: 80px;
+  min-height: 80px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 800;
+  font-size: 17px;
+  color: #101827;
+  box-shadow: 0 10px 22px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.item-1 { background: linear-gradient(145deg, #fda4af, #fb7185); }
+.item-2 { background: linear-gradient(145deg, #93c5fd, #60a5fa); }
+.item-3 { background: linear-gradient(145deg, #86efac, #4ade80); }
+.item-4 { background: linear-gradient(145deg, #fde68a, #fbbf24); }
+.item-5 { background: linear-gradient(145deg, #c4b5fd, #a78bfa); }
+.css-panel {
+  margin-top: 20px;
+  padding: 20px 22px;
+  border: 1px solid rgba(34, 211, 238, .2);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #111b2d, #0c1322);
+  color: #dbeafe;
+  box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+.css-panel h3 { margin: 0 0 13px; color: #67e8f9; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.75;
+  color: #c4d5f3;
+}
+.description {
+  margin-top: 16px;
+  padding: 15px 18px;
+  border: 1px solid rgba(139, 92, 246, .28);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: rgba(91, 61, 180, .12);
+  color: #d9d5fe;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.description strong { color: #c4b5fd; margin-right: 5px; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 260px minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  header { padding: 23px 20px; }
+  .app { grid-template-columns: 1fr; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+  .content { padding: 20px; }
+  .demo-wrapper { min-height: 400px; }
+  .demo { min-height: 340px; }
+}
+</style>
+</head>
+
+
+<body>
+
+<header>
+
+  <h1>Flexbox & CSS Grid Playground</h1>
+
+  <p>
+    Click the properties and observe the layout changes.
+  </p>
+
+</header>
+
+
+<div class="app">
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+<aside class="sidebar">
+
+  <h2>Layout</h2>
+
+
+  <!-- MODE -->
+
+  <div class="mode-buttons">
+
+    <button
+      id="flexButton"
+      class="active"
+      onclick="switchMode('flex')">
+
+      Flexbox
+
+    </button>
+
+
+    <button
+      id="gridButton"
+      onclick="switchMode('grid')">
+
+      Grid
+
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================
+       FLEXBOX
+  ==================================================== -->
+
+  <div id="flexControls">
+
+    <div class="section-title">
+      Flex Direction
+    </div>
+
+    <button onclick="setFlex('flexDirection','row')">
+      row
+    </button>
+
+    <button onclick="setFlex('flexDirection','row-reverse')">
+      row-reverse
+    </button>
+
+    <button onclick="setFlex('flexDirection','column')">
+      column
+    </button>
+
+    <button onclick="setFlex('flexDirection','column-reverse')">
+      column-reverse
+    </button>
+
+
+    <div class="section-title">
+      Flex Wrap
+    </div>
+
+    <button onclick="setFlex('flexWrap','nowrap')">
+      nowrap
+    </button>
+
+    <button onclick="setFlex('flexWrap','wrap')">
+      wrap
+    </button>
+
+
+    <div class="section-title">
+      Justify Content
+    </div>
+
+    <button onclick="setFlex('justifyContent','flex-start')">
+      flex-start
+    </button>
+
+    <button onclick="setFlex('justifyContent','center')">
+      center
+    </button>
+
+    <button onclick="setFlex('justifyContent','flex-end')">
+      flex-end
+    </button>
+
+    <button onclick="setFlex('justifyContent','space-between')">
+      space-between
+    </button>
+
+    <button onclick="setFlex('justifyContent','space-around')">
+      space-around
+    </button>
+
+    <button onclick="setFlex('justifyContent','space-evenly')">
+      space-evenly
+    </button>
+
+
+    <div class="section-title">
+      Align Items
+    </div>
+
+    <button onclick="setFlex('alignItems','flex-start')">
+      flex-start
+    </button>
+
+    <button onclick="setFlex('alignItems','center')">
+      center
+    </button>
+
+    <button onclick="setFlex('alignItems','flex-end')">
+      flex-end
+    </button>
+
+    <button onclick="setFlex('alignItems','stretch')">
+      stretch
+    </button>
+
+
+    <div class="section-title">
+      Gap
+    </div>
+
+    <button onclick="setFlex('gap','5px')">
+      5px
+    </button>
+
+    <button onclick="setFlex('gap','20px')">
+      20px
+    </button>
+
+    <button onclick="setFlex('gap','40px')">
+      40px
+    </button>
+
+
+    <div class="section-title">
+      Flex Item - Item 2
+    </div>
+
+    <button onclick="setItem('order','-1')">
+      order: -1
+    </button>
+
+    <button onclick="setItem('order','0')">
+      order: 0
+    </button>
+
+    <button onclick="setItem('order','1')">
+      order: 1
+    </button>
+
+    <button onclick="setItem('flexGrow','1')">
+      flex-grow: 1
+    </button>
+
+    <button onclick="setItem('flexGrow','2')">
+      flex-grow: 2
+    </button>
+
+    <button onclick="setItem('flexBasis','100px')">
+      flex-basis: 100px
+    </button>
+
+    <button onclick="setItem('flexBasis','200px')">
+      flex-basis: 200px
+    </button>
+
+    <button onclick="setItem('alignSelf','flex-start')">
+      align-self: flex-start
+    </button>
+
+    <button onclick="setItem('alignSelf','center')">
+      align-self: center
+    </button>
+
+    <button onclick="setItem('alignSelf','flex-end')">
+      align-self: flex-end
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================
+       GRID
+  ==================================================== -->
+
+  <div id="gridControls" style="display:none">
+
+    <div class="section-title">
+      Grid Columns
+    </div>
+
+    <button onclick="setGrid('gridTemplateColumns','1fr 1fr')">
+      2 Columns
+    </button>
+
+    <button onclick="setGrid('gridTemplateColumns','1fr 1fr 1fr')">
+      3 Equal Columns
+    </button>
+
+    <button onclick="setGrid('gridTemplateColumns','1fr 2fr 1fr')">
+      1fr 2fr 1fr
+    </button>
+
+    <button onclick="setGrid('gridTemplateColumns','200px 1fr 200px')">
+      200px 1fr 200px
+    </button>
+
+    <button onclick="setGrid('gridTemplateColumns','repeat(4,1fr)')">
+      repeat(4, 1fr)
+    </button>
+
+
+    <button
+      onclick="setGrid(
+        'gridTemplateColumns',
+        'repeat(auto-fit,minmax(150px,1fr))'
+      )">
+
+      auto-fit + minmax()
+
+    </button>
+
+
+    <div class="section-title">
+      Grid Rows
+    </div>
+
+    <button onclick="setGrid('gridTemplateRows','100px 100px')">
+      100px 100px
+    </button>
+
+    <button onclick="setGrid('gridTemplateRows','150px 150px')">
+      150px 150px
+    </button>
+
+    <button onclick="setGrid('gridTemplateRows','100px 1fr')">
+      100px 1fr
+    </button>
+
+
+    <div class="section-title">
+      Justify Items
+    </div>
+
+    <button onclick="setGrid('justifyItems','start')">
+      start
+    </button>
+
+    <button onclick="setGrid('justifyItems','center')">
+      center
+    </button>
+
+    <button onclick="setGrid('justifyItems','end')">
+      end
+    </button>
+
+    <button onclick="setGrid('justifyItems','stretch')">
+      stretch
+    </button>
+
+
+    <div class="section-title">
+      Align Items
+    </div>
+
+    <button onclick="setGrid('alignItems','start')">
+      start
+    </button>
+
+    <button onclick="setGrid('alignItems','center')">
+      center
+    </button>
+
+    <button onclick="setGrid('alignItems','end')">
+      end
+    </button>
+
+    <button onclick="setGrid('alignItems','stretch')">
+      stretch
+    </button>
+
+
+    <div class="section-title">
+      Justify Content
+    </div>
+
+    <button onclick="setGrid('justifyContent','start')">
+      start
+    </button>
+
+    <button onclick="setGrid('justifyContent','center')">
+      center
+    </button>
+
+    <button onclick="setGrid('justifyContent','end')">
+      end
+    </button>
+
+    <button onclick="setGrid('justifyContent','space-between')">
+      space-between
+    </button>
+
+
+    <div class="section-title">
+      Align Content
+    </div>
+
+    <button onclick="setGrid('alignContent','start')">
+      start
+    </button>
+
+    <button onclick="setGrid('alignContent','center')">
+      center
+    </button>
+
+    <button onclick="setGrid('alignContent','end')">
+      end
+    </button>
+
+    <button onclick="setGrid('alignContent','space-between')">
+      space-between
+    </button>
+
+
+    <div class="section-title">
+      Grid Gap
+    </div>
+
+    <button onclick="setGrid('gap','5px')">
+      5px
+    </button>
+
+    <button onclick="setGrid('gap','20px')">
+      20px
+    </button>
+
+    <button onclick="setGrid('gap','40px')">
+      40px
+    </button>
+
+
+    <div class="section-title">
+      Grid Item - Item 2
+    </div>
+
+    <button onclick="setGridItem('gridColumn','1 / 3')">
+      grid-column: 1 / 3
+    </button>
+
+    <button onclick="setGridItem('gridColumn','1 / -1')">
+      grid-column: 1 / -1
+    </button>
+
+    <button onclick="setGridItem('gridRow','1 / 3')">
+      grid-row: 1 / 3
+    </button>
+
+    <button onclick="setGridItem('justifySelf','start')">
+      justify-self: start
+    </button>
+
+    <button onclick="setGridItem('justifySelf','center')">
+      justify-self: center
+    </button>
+
+    <button onclick="setGridItem('justifySelf','end')">
+      justify-self: end
+    </button>
+
+    <button onclick="setGridItem('alignSelf','start')">
+      align-self: start
+    </button>
+
+    <button onclick="setGridItem('alignSelf','center')">
+      align-self: center
+    </button>
+
+    <button onclick="setGridItem('alignSelf','end')">
+      align-self: end
+    </button>
+
+  </div>
+
+
+  <button class="reset" onclick="resetAll()">
+    Reset
+  </button>
+
+</aside>
+
+
+<!-- =====================================================
+     CONTENT
+===================================================== -->
+
+<main class="content">
+
+  <div class="title">
+
+    <h2 id="title">
+      Flexbox
+    </h2>
+
+    <p id="subtitle">
+      One-dimensional layout: row or column
+    </p>
+
+  </div>
+
+
+  <div class="demo-wrapper">
+
+    <div id="demo" class="demo">
+
+      <div class="item item-1">
+        Item 1
+      </div>
+
+      <div class="item item-2">
+        Item 2
+      </div>
+
+      <div class="item item-3">
+        Item 3
+      </div>
+
+      <div class="item item-4">
+        Item 4
+      </div>
+
+      <div class="item item-5">
+        Item 5
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- CSS -->
+
+  <div class="css-panel">
+
+    <h3>Current CSS</h3>
+
+    <pre id="cssOutput"></pre>
+
+  </div>
+
+
+  <div class="description">
+
+    <strong>Try this:</strong>
+
+    <span id="description">
+      Select a property from the left.
+    </span>
+
+  </div>
+
+</main>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+const demo = document.getElementById("demo");
+
+const cssOutput =
+  document.getElementById("cssOutput");
+
+const description =
+  document.getElementById("description");
+
+const flexControls =
+  document.getElementById("flexControls");
+
+const gridControls =
+  document.getElementById("gridControls");
+
+const flexButton =
+  document.getElementById("flexButton");
+
+const gridButton =
+  document.getElementById("gridButton");
+
+const title =
+  document.getElementById("title");
+
+const subtitle =
+  document.getElementById("subtitle");
+
+
+let currentMode = "flex";
+
+
+/* =========================================================
+   SWITCH MODE
+========================================================= */
+
+function switchMode(mode) {
+
+  currentMode = mode;
+
+  resetAll(false);
+
+  if (mode === "flex") {
+
+    demo.classList.remove("grid-mode");
+
+    flexControls.style.display = "block";
+
+    gridControls.style.display = "none";
+
+    flexButton.classList.add("active");
+
+    gridButton.classList.remove("active");
+
+    title.textContent = "Flexbox";
+
+    subtitle.textContent =
+      "One-dimensional layout: row or column";
+
+  }
+
+  else {
+
+    demo.classList.add("grid-mode");
+
+    flexControls.style.display = "none";
+
+    gridControls.style.display = "block";
+
+    flexButton.classList.remove("active");
+
+    gridButton.classList.add("active");
+
+    title.textContent = "CSS Grid";
+
+    subtitle.textContent =
+      "Two-dimensional layout: rows and columns";
+
+  }
+
+  updateCSS();
+
+}
+
+
+/* =========================================================
+   FLEX CONTAINER
+========================================================= */
+
+function setFlex(property, value) {
+
+  demo.style[property] = value;
+
+  description.textContent =
+    `${property}: ${value}`;
+
+  updateCSS();
+
+}
+
+
+/* =========================================================
+   FLEX ITEM
+========================================================= */
+
+function setItem(property, value) {
+
+  const item =
+    document.querySelector(".item-2");
+
+  item.style[property] = value;
+
+  description.textContent =
+    `Item 2 → ${property}: ${value}`;
+
+  updateCSS();
+
+}
+
+
+/* =========================================================
+   GRID CONTAINER
+========================================================= */
+
+function setGrid(property, value) {
+
+  /* Make absolutely sure we're in Grid */
+
+  demo.classList.add("grid-mode");
+
+  demo.style.display = "grid";
+
+  demo.style[property] = value;
+
+  description.textContent =
+    `${property}: ${value}`;
+
+  updateCSS();
+
+}
+
+
+/* =========================================================
+   GRID ITEM
+========================================================= */
+
+function setGridItem(property, value) {
+
+  const item =
+    document.querySelector(".item-2");
+
+  item.style[property] = value;
+
+  description.textContent =
+    `Item 2 → ${property}: ${value}`;
+
+  updateCSS();
+
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetAll(updateMode = true) {
+
+  demo.removeAttribute("style");
+
+  demo.classList.remove("grid-mode");
+
+  document
+    .querySelectorAll(".item")
+    .forEach(item => {
+
+      item.removeAttribute("style");
+
+    });
+
+
+  if (currentMode === "grid") {
+
+    demo.classList.add("grid-mode");
+
+  }
+
+
+  description.textContent =
+    "Layout reset.";
+
+  updateCSS();
+
+}
+
+
+/* =========================================================
+   SHOW CURRENT CSS
+========================================================= */
+
+function updateCSS() {
+
+  let css = "";
+
+
+  if (currentMode === "flex") {
+
+    css += `.container {\n`;
+
+    css += `  display: flex;\n`;
+
+    css += `  flex-direction: ${
+      demo.style.flexDirection || "row"
+    };\n`;
+
+    css += `  flex-wrap: ${
+      demo.style.flexWrap || "nowrap"
+    };\n`;
+
+    css += `  justify-content: ${
+      demo.style.justifyContent || "flex-start"
+    };\n`;
+
+    css += `  align-items: ${
+      demo.style.alignItems || "stretch"
+    };\n`;
+
+    css += `  gap: ${
+      demo.style.gap || "15px"
+    };\n`;
+
+    css += `}`;
+
+
+    const item =
+      document.querySelector(".item-2");
+
+
+    if (
+      item.style.order ||
+      item.style.flexGrow ||
+      item.style.flexBasis ||
+      item.style.alignSelf
+    ) {
+
+      css += `\n\n.item-2 {\n`;
+
+      if (item.style.order)
+        css += `  order: ${item.style.order};\n`;
+
+      if (item.style.flexGrow)
+        css += `  flex-grow: ${item.style.flexGrow};\n`;
+
+      if (item.style.flexBasis)
+        css += `  flex-basis: ${item.style.flexBasis};\n`;
+
+      if (item.style.alignSelf)
+        css += `  align-self: ${item.style.alignSelf};\n`;
+
+      css += `}`;
+
+    }
+
+  }
+
+
+  else {
+
+    css += `.container {\n`;
+
+    css += `  display: grid;\n`;
+
+    css += `  grid-template-columns: ${
+      demo.style.gridTemplateColumns ||
+      "repeat(3, 1fr)"
+    };\n`;
+
+    css += `  grid-template-rows: ${
+      demo.style.gridTemplateRows ||
+      "repeat(2, 150px)"
+    };\n`;
+
+    css += `  justify-items: ${
+      demo.style.justifyItems ||
+      "stretch"
+    };\n`;
+
+    css += `  align-items: ${
+      demo.style.alignItems ||
+      "stretch"
+    };\n`;
+
+    css += `  justify-content: ${
+      demo.style.justifyContent ||
+      "stretch"
+    };\n`;
+
+    css += `  align-content: ${
+      demo.style.alignContent ||
+      "stretch"
+    };\n`;
+
+    css += `  gap: ${
+      demo.style.gap ||
+      "15px"
+    };\n`;
+
+    css += `}`;
+
+
+    const item =
+      document.querySelector(".item-2");
+
+
+    if (
+      item.style.gridColumn ||
+      item.style.gridRow ||
+      item.style.justifySelf ||
+      item.style.alignSelf
+    ) {
+
+      css += `\n\n.item-2 {\n`;
+
+      if (item.style.gridColumn)
+        css +=
+          `  grid-column: ${item.style.gridColumn};\n`;
+
+      if (item.style.gridRow)
+        css +=
+          `  grid-row: ${item.style.gridRow};\n`;
+
+      if (item.style.justifySelf)
+        css +=
+          `  justify-self: ${item.style.justifySelf};\n`;
+
+      if (item.style.alignSelf)
+        css +=
+          `  align-self: ${item.style.alignSelf};\n`;
+
+      css += `}`;
+
+    }
+
+  }
+
+
+  cssOutput.textContent = css;
+
+}
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+updateCSS();
+
+</script>
+
+</body>
+</html>
